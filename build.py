@@ -505,19 +505,20 @@ def pricing():
       <div class="plan best rv"><span class="tag">%s</span><h3>%s</h3><div class="price">%s<small>MT</small></div><p class="note">%s</p></div></div>""" % (
         T("Mensal"), N("2.990"), T("Todos os ginásios"), T("Trimestral"), N("8.490"), T("3 meses"), T("Semestral"), N("14.990"), T("1 mês grátis"),
         T("Melhor valor"), T("Anual"), N("24.990"), T("3,6 meses grátis"))
-    t = table("Membro normal", [("Membro normal (mensal)", None, "2.990"), ("Trimestral", None, "8.490"), ("Semestral", "1 mês grátis", "14.990"), ("Anual", "3,6 meses grátis", "24.990")], hl=(3,))
-    t += table("Outros tipos de membro", [("Família", "pais e filhos", "2.690"), ("Estudantes, 1 ginásio", "até 21 anos", "1.500"),
+    t1 = table("Outros tipos de membro", [("Família", "pais e filhos", "2.690"), ("Estudantes, 1 ginásio", "até 21 anos", "1.500"),
           ("Estudantes, todos os ginásios", "até 21 anos", "1.790"), ("Sénior", "65+ anos", "1.990"),
           ("Duas semanas", None, "1.990"), ("Semanal", None, "1.490"), ("Fins de semana", None, "1.990")])
-    t += table("Entradas diárias", [("Entrada", None, "500"), ("10 entradas", None, "4.500")])
-    t += table("Inscrição", [("Membro do Pro Gym (anuidade)", None, "900"), ("Cartão", None, "500"), ("Chaveiro", None, "700")])
+    t2 = table("Entradas diárias", [("Entrada", None, "500"), ("10 entradas", None, "4.500")])
+    t2 += table("Inscrição", [("Membro do Pro Gym (anuidade)", None, "900"), ("Cartão", None, "500"), ("Chaveiro", None, "700")])
+    t = '<div class="pcols"><div>%s</div><div>%s</div></div>' % (t1, t2)
     body = page_hero(root, [(T("Início"), ""), (T("Preços"), None)], T("Preços"), T("Estes preços aplicam-se a todos os membros do Pro Gym."), "hero/hero-2.jpg", T("Sala de treino do Pro Gym")) + """
 <section class="tight"><div class="wrap">%s%s
 <p class="fineprint rv">%s</p>
 <div class="actions rv" style="margin-top:1.6rem"><a class="btn" href="%s#marcar">%s</a><a class="btn dark" href="https://wa.me/%s" target="_blank" rel="noopener">%s</a></div>
 </div></section>""" % (cmp_, t, T("Poupança do plano anual: 12 mensalidades custariam 35.880 MT. Com o plano anual pagas 24.990 MT e poupas 10.890 MT, cerca de 3,6 meses."),
                        root, T("Marcar sessão grátis"), WA, T("Perguntar pelo WhatsApp"))
-    body += promo_block(root)
+    body += """<section class="tight" style="padding-top:0"><div class="wrap"><a class="promo-strip rv" href="%sofertas/"><b>%s</b><span>%s</span><em>%s</em></a></div></section>""" % (
+        root, T("Traz um membro, treina grátis"), T("1 semana grátis por cada membro que trouxeres. 4 membros = 1 mês grátis."), T("Ver ofertas"))
     write("pricing", layout("pricing/", T("Preços | Pro Gym Fitness"), T("Preços do Pro Gym: mensalidade 2.990 MT, trimestral, semestral e anual, planos de estudante, família e sénior, entradas diárias e inscrição."), body))
     PAGES.append(("pricing/", True))
 

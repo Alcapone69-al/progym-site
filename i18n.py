@@ -312,4 +312,6 @@ EN = {
 "Suplementos e acessórios Pro Gym: proteínas, creatina, aminoácidos, pré-treino e shakers. Encomenda pelo WhatsApp.": "Pro Gym supplements and accessories: proteins, creatine, amino acids, pre-workout and shakers. Order on WhatsApp.",
 "produtos": "products",
 "produto": "product",
+"1 semana grátis por cada membro que trouxeres. 4 membros = 1 mês grátis.": "1 free week for each member you bring. 4 members = 1 free month.",
+"Ver ofertas": "See offers",
 }

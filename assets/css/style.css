@@ -686,3 +686,19 @@ section.calm{padding:var(--sec) 0}
 .stk.in{background:#dcf5e4;color:#14612e}.stk.low{background:#fff0d6;color:#8a4b00}.stk.out{background:#e6e6e3;color:#555}.stk.ask{background:#e3ebf5;color:#244a78}
 .sp-card .btn{justify-self:stretch;text-align:center}
 .shop-empty{padding:2rem 0;text-align:center;color:var(--ink2)}
+
+/* preços: página mais compacta */
+.pcmp .plan{min-height:0;padding:1rem 1.1rem;gap:.2rem}
+.pcmp .price{font-size:clamp(1.7rem,2.6vw,2.2rem)}
+.pcols{display:grid;grid-template-columns:1.25fr 1fr;gap:0 2rem;align-items:start}
+@media(max-width:860px){.pcols{grid-template-columns:1fr}}
+.ptable{margin-top:.6rem;font-size:.95rem}
+.ptable caption{font-size:clamp(1.15rem,1.8vw,1.4rem);padding:1.6rem 0 .5rem}
+.ptable th,.ptable td{padding:.55rem .85rem}
+.ptable small{font-size:.8rem;line-height:1.3}
+.promo-strip{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem 1rem;background:var(--orange);color:var(--iron);border-radius:var(--r,14px);padding:1rem 1.3rem;text-decoration:none}
+.promo-strip b{font-family:var(--display);text-transform:uppercase;font-size:1.25rem;line-height:1.1}
+.promo-strip span{flex:1 1 260px;font-size:.98rem}
+.promo-strip em{font-style:normal;font-weight:700;background:var(--iron);color:#fff;border-radius:999px;padding:.5rem 1rem;white-space:nowrap}
+.promo-strip:hover em{background:#000}
+.promo-strip:focus-visible{outline:3px solid var(--iron);outline-offset:3px}
