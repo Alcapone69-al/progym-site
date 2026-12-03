@@ -792,6 +792,17 @@ def extras(pages_pt):
     open(os.path.join(OUT, "robots.txt"), "w").write("User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n" % SITE_URL)
     open(os.path.join(OUT, ".nojekyll"), "w").write("")
 
+
+# ---------------- ADMIN (pré-visualização, sem login) ----------------
+def admin_demo():
+    data = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "loja-alto-mae.json"), encoding="utf-8"))
+    cats = dict(STORE_CATS)
+    out = os.path.join(OUT, "admin", "index.html")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    tpl = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "admin_template.html"), encoding="utf-8").read()
+    html_ = tpl.replace("/*DATA*/[]", json.dumps(data, ensure_ascii=False)).replace("/*CATS*/{}", json.dumps(cats, ensure_ascii=False)).replace("__WA__", WA)
+    open(out, "w", encoding="utf-8").write(html_)
+
 if __name__ == "__main__":
     pt_pages = []
     for lang in ("pt", "en"):
@@ -801,6 +812,7 @@ if __name__ == "__main__":
         if lang == "pt": pt_pages = list(PAGES)
         print(lang.upper(), len(PAGES), "páginas")
     extras(pt_pages)
+    admin_demo()
     if MISSING:
         print("\nFALTAM %d TRADUÇÕES em i18n.py:" % len(MISSING))
         for m in sorted(MISSING): print("  -", repr(m))

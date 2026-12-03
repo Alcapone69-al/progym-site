@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Painel da loja | Pro Gym (pré-visualização)</title>
+<link rel="icon" href="../assets/img/favicon.png">
+<style>
+:root{--or:#f97316;--ink:#0f172a;--ink2:#475569;--line:#e2e8f0;--bg:#f1f5f9;--w:#fff;--g:#14612e;--r:#b91c1c;--y:#8a4b00}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 Barlow,system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.demo{background:#fff7ed;border-bottom:2px solid var(--or);padding:.7rem 1rem;text-align:center;font-weight:600;font-size:.95rem}
+header{background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 1.2rem;flex-wrap:wrap}
+header b{font-size:1.25rem}header span{color:#cbd5e1;font-size:.9rem}
+header a{color:#fff;text-decoration:underline}
+main{max-width:1200px;margin:0 auto;padding:1.2rem}
+h2{font-size:1.15rem;margin:0 0 .8rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem}
+.card{background:var(--w);border:1px solid var(--line);border-radius:14px;padding:1rem}
+.kpi small{color:var(--ink2);display:block}.kpi b{font-size:1.9rem;line-height:1.2}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:.8rem;margin-top:.8rem}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;background:#e3ebf5;color:#244a78;border-radius:999px;padding:.12rem .55rem;margin-left:.4rem;vertical-align:middle}
+.bar{display:grid;grid-template-columns:130px 1fr 40px;gap:.6rem;align-items:center;margin:.35rem 0;font-size:.92rem}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--or)}
+.bar div{background:#f1f5f9;border-radius:7px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:.5rem .4rem;border-bottom:1px solid var(--line)}th{color:var(--ink2);font-weight:600}
+.wrap{overflow-x:auto}
+.s{font-size:.75rem;font-weight:700;border-radius:999px;padding:.1rem .55rem;white-space:nowrap}
+.s.in{background:#dcf5e4;color:var(--g)}.s.low{background:#fff0d6;color:var(--y)}.s.out{background:#fee2e2;color:var(--r)}.s.ask{background:#e3ebf5;color:#244a78}
+input,select{font:inherit;padding:.5rem .8rem;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+.tools{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.8rem}
+.btn{background:var(--or);color:#fff;border:0;border-radius:999px;padding:.5rem 1.1rem;font-weight:700;cursor:pointer;font:inherit;font-weight:700}
+.btn.o{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.note{color:var(--ink2);font-size:.88rem;margin-top:1rem}
+</style></head><body>
+<div class="demo">Pré-visualização com dados de exemplo. Sem login nem segurança real: serve só para mostrar como o painel vai ser.</div>
+<header><div><b>Painel da loja</b> <span>Pro Gym · Alto Maé</span></div><span>Acesso previsto: administração e equipa · <a href="../store/">Ver a loja</a></span></header>
+<main>
+<section class="kpis" id="kpis"></section>
+<div class="grid">
+ <section class="card"><h2>Stock por categoria</h2><div id="bars"></div></section>
+ <section class="card"><h2>Precisam de atenção</h2><div class="wrap"><table id="att"></table></div></section>
+ <section class="card"><h2>Pedidos recentes pelo WhatsApp <span class="tag">exemplo</span></h2><div class="wrap"><table id="ord"></table></div></section>
+ <section class="card"><h2>Produtos mais procurados <span class="tag">exemplo</span></h2><div id="top"></div></section>
+</div>
+<section class="card" style="margin-top:.8rem"><h2>Todos os produtos</h2>
+ <div class="tools"><input id="q" type="search" placeholder="Procurar produto"><select id="c"><option value="">Todas as categorias</option></select>
+ <select id="st"><option value="">Todo o stock</option><option value="in">Em stock</option><option value="low">Últimas unidades</option><option value="out">Esgotado</option><option value="ask">Sem preço ou quantidade</option></select>
+ <button class="btn o" id="csv" type="button">Exportar CSV</button></div>
+ <div class="wrap"><table id="all"></table></div><p class="note" id="cnt"></p></section>
+<p class="note">Os números de stock e preços vêm da contagem do Alto Maé. Pedidos e procura são exemplos inventados para mostrar o layout. Na versão real, cada pedido da loja fica guardado e só quem tiver conta de administrador ou equipa vê esta página.</p>
+</main>
+<script>
+var D=/*DATA*/[],C=/*CATS*/{};
+function st(p){return p.qty===null?'ask':p.qty===0?'out':p.qty<=3?'low':'in'}
+var L={in:'Em stock',low:'Últimas unidades',out:'Esgotado',ask:'Sem preço/qty'};
+var fm=function(n){return n==null?'sob consulta':n.toLocaleString('pt-PT')+' MT'};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var n=D.length,cnt={in:0,low:0,out:0,ask:0},val=0,units=0;
+D.forEach(function(p){cnt[st(p)]++;if(p.qty&&p.price){val+=p.qty*p.price}units+=p.qty||0});
+var k=[['Produtos',n],['Em stock',cnt.in+cnt.low],['Últimas unidades',cnt.low],['Esgotados',cnt.out],['Unidades no total',units],['Valor do stock',fm(val)]];
+document.getElementById('kpis').innerHTML=k.map(function(x){return '<div class="card kpi"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('');
+var by={};D.forEach(function(p){by[p.cat]=(by[p.cat]||0)+(p.qty||0)});
+var mx=Math.max.apply(null,Object.values(by));
+document.getElementById('bars').innerHTML=Object.keys(C).map(function(c){var v=by[c]||0;return '<div class="bar"><span>'+C[c]+'</span><div><i style="width:'+Math.max(2,v/mx*100)+'%"></i></div><b>'+v+'</b></div>'}).join('');
+var att=D.filter(function(p){var s=st(p);return s==='out'||s==='low'||s==='ask'}).sort(function(a,b){return (a.qty===null)-(b.qty===null)||(a.qty||0)-(b.qty||0)}).slice(0,10);
+document.getElementById('att').innerHTML='<tr><th>Produto</th><th>Estado</th></tr>'+att.map(function(p){return '<tr><td>'+esc(p.name)+'</td><td><span class="s '+st(p)+'">'+L[st(p)]+'</span></td></tr>'}).join('');
+var ord=[['Hoje 10:42','Bluelab Premium Whey Choc 2kg','Pedido'],['Hoje 09:15','Creatine Mono 200g','Pedido'],['Ontem 17:30','Tornado Shaker 650ml','Levantado'],['Ontem 12:05','Hardcore Whey GH 908g','Pedido'],['Seg 18:20','Hyperbolic Mass Vanilla 2kg','Levantado']];
+document.getElementById('ord').innerHTML='<tr><th>Quando</th><th>Produto</th><th>Estado</th></tr>'+ord.map(function(o){return '<tr><td>'+o[0]+'</td><td>'+o[1]+'</td><td><span class="s '+(o[2]=='Pedido'?'low':'in')+'">'+o[2]+'</span></td></tr>'}).join('');
+var tops=[['Bluelab Premium Whey 908g',42],['Creatine Mono 200g',31],['Tornado Shaker 650ml',24],['Hardcore Whey GH 908g',19],['Hyperbolic Mass 2kg',12]];
+document.getElementById("top").innerHTML=tops.map(function(t){return '<div class="bar" style="grid-template-columns:200px 1fr 40px"><span>'+t[0]+'</span><div><i style="width:'+t[1]/42*100+'%"></i></div><b>'+t[1]+'</b></div>'}).join('');
+var cs=document.getElementById('c');Object.keys(C).forEach(function(c){cs.insertAdjacentHTML('beforeend','<option value="'+c+'">'+C[c]+'</option>')});
+var cur=[];
+function run(){var q=document.getElementById('q').value.toLowerCase(),c=cs.value,s=document.getElementById('st').value;
+ cur=D.filter(function(p){return (!c||p.cat===c)&&(!s||st(p)===s)&&(!q||p.name.toLowerCase().indexOf(q)>-1)});
+ document.getElementById('all').innerHTML='<tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Qtd.</th><th>Estado</th></tr>'+cur.map(function(p){return '<tr><td>'+esc(p.name)+'</td><td>'+C[p.cat]+'</td><td>'+fm(p.price)+'</td><td>'+(p.qty===null?'-':p.qty)+'</td><td><span class="s '+st(p)+'">'+L[st(p)]+'</span></td></tr>'}).join('');
+ document.getElementById('cnt').textContent=cur.length+' de '+n+' produtos'}
+['q','c','st'].forEach(function(i){document.getElementById(i).addEventListener('input',run)});run();
+document.getElementById('csv').addEventListener('click',function(){var r=['Produto;Categoria;Preco;Quantidade'].concat(cur.map(function(p){return [p.name,C[p.cat],p.price===null?'':p.price,p.qty===null?'':p.qty].join(';')}));
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+r.join('\n')],{type:'text/csv'}));a.download='stock-progym.csv';a.click()});
+</script></body></html>
