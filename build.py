@@ -123,7 +123,7 @@ NAV = [("Ginásios", "gyms/", [(g["name"], "gyms/%s/" % g["slug"]) for g in GYMS
        ("Preços", "pricing/", [("Mensalidades", "pricing/", "Preços normais dos planos"), ("Ofertas", "ofertas/", "Traz um membro, treina grátis")]), ("Aulas", "plans/", None), ("Serviços", "services/", None), ("Arena", "arena/", None), ("Eventos", "gallery/", None),
        ("App", "app/", None), ("Loja", "store/", None), ("Contacto", "contact/", None)]
 
-import hashlib
+import hashlib, json
 ASSET_VER = hashlib.md5(b''.join(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f), 'rb').read() for f in ('assets/css/style.css','assets/css/ux-pro.css','assets/js/site.js'))).hexdigest()[:8]
 PAGES = []  # (path, indexable) da língua que está a ser gerada
 
@@ -649,18 +649,45 @@ def arena():
     PAGES.append(("arena/", True))
 
 # ---------------- LOJA ----------------
+STORE_CATS = [("proteina", "Proteínas"), ("massa", "Ganho de massa"), ("creatina", "Creatina"), ("aminoacidos", "Aminoácidos"),
+              ("pretreino", "Pré-treino"), ("queima", "Queima de gordura"), ("saude", "Vitaminas e suporte"), ("shakers", "Shakers")]
+
 def store():
     root = "../"
-    prods = [("Hardcore Whey Protein", "Suplementos", "4.500", "store/hardcore-whey.webp"), ("USN Shaker", "Acessórios", "2.100", "store/shaker.jpg"), ("Creatina", "Suplementos", "2.700", "store/creatine-3-in-1.webp")]
-    cards = "".join("""<article class="prod rv"><div class="ph">%s</div><div class="tx"><span class="cat">%s</span><h3>%s</h3><div class="pr">%s MT</div><a class="btn small" data-wa="%s" href="%s" target="_blank" rel="noopener">%s</a></div></article>""" % (
-        pic(root, img, TP(n), "(min-width:900px) 30vw, 100vw"), T(c), e(TP(n)), N(p),
-        e(wamsg("Olá! Gostaria de encomendar: %s (%s MT).", n, p, en=(TP(n), N(p)))), wa("Olá! Gostaria de encomendar: %s (%s MT).", n, p, en=(TP(n), N(p))), T("Encomendar pelo WhatsApp")) for n, c, p, img in prods)
+    data = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "loja-alto-mae.json"), encoding="utf-8"))
+    cname = dict(STORE_CATS)
+    order = {c: k for k, (c, _) in enumerate(STORE_CATS)}
+    data.sort(key=lambda p: (order[p["cat"]], p["qty"] in (0, None), p["name"]))
+    cards = ""
+    for p in data:
+        q, pr, n = p["qty"], p["price"], p["name"]
+        if q is None: st, lab, btn, msg = "ask", T("Sob consulta"), T("Pedir preço e stock"), "Olá! Gostaria de saber o preço e a disponibilidade de: %s."
+        elif q == 0: st, lab, btn, msg = "out", T("Esgotado"), T("Perguntar quando chega"), "Olá! Quando chega mais: %s?"
+        elif q <= 3: st, lab, btn, msg = "low", T("Últimas unidades"), T("Encomendar pelo WhatsApp"), "Olá! Gostaria de encomendar: %s."
+        else: st, lab, btn, msg = "in", T("Em stock"), T("Encomendar pelo WhatsApp"), "Olá! Gostaria de encomendar: %s."
+        price = ("%s MT" % N("{:,}".format(pr).replace(",", ".")) if pr else T("Preço sob consulta"))
+        link = wa(msg, n, en=(TP(n),))
+        cards += """<article class="sp-card" data-cat="%s" data-st="%s" data-n="%s"><span class="cat">%s</span><h3>%s</h3><div class="row"><b class="pr">%s</b><span class="stk %s">%s</span></div><a class="btn small%s" href="%s" target="_blank" rel="noopener">%s</a></article>""" % (
+            p["cat"], st, e(n.lower()), e(T(cname[p["cat"]])), e(n), e(price), st, e(lab), " dark" if st in ("out", "ask") else "", link, e(btn))
+    chips = '<button type="button" class="chip on" data-c="all">%s</button>' % T("Tudo") + "".join('<button type="button" class="chip" data-c="%s">%s</button>' % (c, e(T(l))) for c, l in STORE_CATS)
     body = page_hero(root, [(T("Início"), ""), (T("Loja"), None)], T("Loja"), T("Suplementos e acessórios para potencializares os teus resultados."), "store.jpg", T("Suplementos e acessórios na loja do Pro Gym")) + """
-<section class="tight"><div class="wrap"><div class="products">%s</div>
-<ol class="steps"><li class="rv"><b>%s</b>%s</li><li class="rv"><b>%s</b>%s</li><li class="rv"><b>%s</b>%s</li></ol></div></section>""" % (
-        cards, T("Escolhe o produto"), T("Toca em encomendar no produto que queres."), T("Envia pelo WhatsApp"), T("A mensagem segue já escrita para a receção."),
-        T("Confirmamos contigo"), T("A receção confirma a disponibilidade e como levantar."))
-    write("store", layout("store/", T("Loja | Pro Gym Fitness"), T("Suplementos e acessórios Pro Gym: Hardcore Whey Protein, USN Shaker e Creatina. Encomenda pelo WhatsApp."), body, og_img="store.jpg"))
+<section class="tight"><div class="wrap">
+  <div class="shop-bar rv">
+    <label class="search"><span class="sr">%(sr)s</span><input id="shopQ" type="search" placeholder="%(ph)s" autocomplete="off"></label>
+    <label class="tgl"><input type="checkbox" id="shopIn" checked> %(in)s</label>
+  </div>
+  <div class="chips-f rv" id="shopChips" role="group" aria-label="%(cat)s">%(chips)s</div>
+  <p class="shop-count" id="shopCount" role="status" aria-live="polite"></p>
+  <div class="shop-grid" id="shopGrid">%(cards)s</div>
+  <p class="shop-empty" id="shopEmpty" hidden>%(empty)s</p>
+  <p class="fineprint rv" style="margin-top:1.4rem">%(note)s</p>
+  <ol class="steps"><li class="rv"><b>%(s1)s</b>%(d1)s</li><li class="rv"><b>%(s2)s</b>%(d2)s</li><li class="rv"><b>%(s3)s</b>%(d3)s</li></ol>
+</div></section>""" % dict(sr=T("Procurar produto"), ph=T("Procurar produto"), **{"in": T("Só o que há em stock")}, cat=T("Categorias"), chips=chips, cards=cards,
+        empty=T("Não encontrámos nenhum produto. Tenta outra pesquisa ou pergunta-nos pelo WhatsApp."),
+        note=T("Stock do Pro Gym Alto Maé. A disponibilidade e os preços são confirmados pela receção."),
+        s1=T("Escolhe o produto"), d1=T("Toca em encomendar no produto que queres."), s2=T("Envia pelo WhatsApp"), d2=T("A mensagem segue já escrita para a receção."),
+        s3=T("Confirmamos contigo"), d3=T("A receção confirma a disponibilidade e como levantar."))
+    write("store", layout("store/", T("Loja | Pro Gym Fitness"), T("Suplementos e acessórios Pro Gym: proteínas, creatina, aminoácidos, pré-treino e shakers. Encomenda pelo WhatsApp."), body, og_img="store.jpg"))
     PAGES.append(("store/", True))
 
 # ---------------- CONTACTO ----------------

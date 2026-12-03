@@ -220,6 +220,26 @@ if(cf){
     send(S('Olá! Sou ','Hello! I\'m ')+n.value.trim()+'. '+m.value.trim(),$('button[type=submit]',cf),noteFor(cf));
   });
 }
+var sg=$('#shopGrid');
+if(sg){
+  var cards=[].slice.call(sg.children),q=$('#shopQ'),inS=$('#shopIn'),chips=$('#shopChips'),cnt=$('#shopCount'),emp=$('#shopEmpty'),cat='all';
+  var norm=function(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
+  var run=function(){
+    var t=norm(q.value.trim()),n=0;
+    cards.forEach(function(c){
+      var ok=(cat==='all'||c.dataset.cat===cat)&&(!inS.checked||c.dataset.st==='in'||c.dataset.st==='low'||c.dataset.st==='ask')&&(!t||norm(c.dataset.n).indexOf(t)>-1);
+      c.hidden=!ok;if(ok)n++;
+    });
+    cnt.textContent=n+' '+(n===1?S('produto','product'):S('produtos','products'));
+    emp.hidden=n>0;
+  };
+  q.addEventListener('input',run);inS.addEventListener('change',run);
+  chips.addEventListener('click',function(e){
+    var b=e.target.closest('.chip');if(!b)return;
+    cat=b.dataset.c;[].forEach.call($$('.chip',chips),function(x){x.classList.toggle('on',x===b)});run();
+  });
+  run();
+}
 var ev=$('#evForm');
 if(ev){
   ev.addEventListener('submit',function(e){
