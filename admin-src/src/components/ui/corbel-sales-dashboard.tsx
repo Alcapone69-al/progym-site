@@ -214,22 +214,7 @@ function seedOrder(id: string, customer: string, city: string, hue: number, plac
   }));
   return { id, customer, city, hue, channel, payment, status, placed, lines, history, address: channel === "store" ? "Comprado ao balcão" : `Levantar na receção, ${city}` };
 }
-const SEED_ORDERS: Order[] = [
-  seedOrder("#10482", "Nelson Macuácua", "Pro Gym Alto Maé", 25, 22, "online", "M-Pesa", "pending", [L("Bluelab Premium Whey Choc 2kg", 1), L("Tornado Shaker 650ml - Black", 1)], ""),
-  seedOrder("#10481", "Célia Nhantumbo", "Pro Gym Matola", 330, 100, "online", "e-Mola", "pending", [L("Creatine Mono 200g", 2)], ""),
-  seedOrder("#10480", "Hélio Tembe", "Pro Gym Marés", 200, 190, "online", "M-Pesa", "pending", [L("Hyperbolic Mass Vanilla 2kg", 1)], ""),
-  seedOrder("#10479", "Ana Cossa", "Pro Gym Alto Maé", 160, 300, "store", "Cartão", "paid", [L("Diet Protein Vanilla Cream 900g", 1), L("Fast Grow Aminos 60s", 1)], ""),
-  seedOrder("#10478", "Edson Mabunda", "Pro Gym Zimpeto", 45, 420, "online", "M-Pesa", "packed", [L("Creatine 3 in 1 Grape", 3), L("Tornado Shaker 650ml - Black", 2)], ""),
-  seedOrder("#10477", "Telma Sitoe", "Pro Gym Matola", 350, 560, "online", "e-Mola", "paid", [L("Phedracut Lipo X Black Liquid 500ml", 1)], ""),
-  seedOrder("#10476", "Ivan Langa", "Pro Gym Alto Maé", 215, 700, "store", "Dinheiro", "delivered", [L("Hardcore Whey GH Peanut 1.8kg", 1), L("Creatine Mono 200g", 1)], ""),
-  seedOrder("#10475", "Sónia Matsinhe", "Pro Gym Marés", 10, 900, "online", "M-Pesa", "shipped", [L("Bluelab Premium Whey Straw 908g", 1), L("Testo Tribulus 100's", 1)], ""),
-  seedOrder("#10474", "Dércio Muianga", "Pro Gym Alto Maé", 190, 1150, "online", "Cartão", "shipped", [L("Hyperbolic Mass Dutch Chocolate 4kg", 1)], ""),
-  seedOrder("#10473", "Yolanda Mucavele", "Pro Gym Matola", 60, 1500, "store", "Cartão", "delivered", [L("Tornado Shaker 650ml - Black", 2)], ""),
-  seedOrder("#10472", "Faizal Ismail", "Pro Gym Zimpeto", 120, 1900, "online", "M-Pesa", "delivered", [L("Qhush Platinum Black Sour Candy 300g", 1)], ""),
-  seedOrder("#10471", "Rute Bila", "Pro Gym Alto Maé", 280, 2400, "store", "e-Mola", "delivered", [L("Diet Protein Vanilla Cream 900g", 1), L("Creatine Mono 200g", 1)], ""),
-  seedOrder("#10470", "Kelvin Massingue", "Pro Gym Marés", 30, 2900, "online", "M-Pesa", "packed", [L("Bluelab Premium Whey Choc 2kg", 1)], ""),
-  seedOrder("#10469", "Neide Chauque", "Pro Gym Matola", 300, 3500, "store", "Dinheiro", "delivered", [L("Fast Grow Aminos 60s", 1)], ""),
-];
+const SEED_ORDERS: Order[] = [];
 const subtotal = (o: Order) => o.lines.reduce((s, l) => s + l.qty * l.price, 0);
 const shippingOf = (_o: Order) => 0;
 const orderTotal = (o: Order) => subtotal(o) + shippingOf(o);
@@ -238,14 +223,20 @@ const isOpen = (o: Order) => o.status === "pending" || o.status === "paid" || o.
 
 interface Member { initials: string; name: string; hue: number }
 
-/* ── notifications ──────────────────────────────────────────────────────── */
+/* ── stock (real: data/loja-alto-mae.json) ───────────────────────────────── */
+type StockItem = { name: string; cat: string; price: number | null; qty: number | null };
+type StockState = "in" | "low" | "out" | "ask";
+const STOCK_CATS: Record<string, string> = {
+  proteina: "Proteínas", massa: "Ganho de massa", creatina: "Creatina", aminoacidos: "Aminoácidos",
+  pretreino: "Pré-treino", queima: "Queima de gordura", saude: "Vitaminas e suporte", shakers: "Shakers",
+};
+const stOf = (p: StockItem): StockState => (p.qty === null ? "ask" : p.qty === 0 ? "out" : p.qty <= 3 ? "low" : "in");
+const STOCK0 = (STOCK as StockItem[]).map((p) => ({ ...p }));
+
+/* ── notifications: products running out ───────────────────────────────── */
 interface Notice { id: string; icon: LucideIcon; text: string; ago: number }
-const NOTICES: Notice[] = [
-  { id: "n1", icon: ShoppingCart, text: "Novo pedido #10482 de Nelson Macuácua", ago: 22 },
-  { id: "n2", icon: MessageSquare, text: "Célia Nhantumbo mandou mensagem no WhatsApp", ago: 4 },
-  { id: "n3", icon: TriangleAlert, text: "Shaker 400ml - Original está esgotado", ago: 180 },
-  { id: "n4", icon: Package, text: "Pedido de Edson Mabunda separado no Zimpeto", ago: 300 },
-];
+const NOTICES: Notice[] = STOCK0.filter((p) => stOf(p) === "low").sort((x, y) => (x.qty ?? 0) - (y.qty ?? 0)).slice(0, 4)
+  .map((p, i) => ({ id: `n${i}`, icon: TriangleAlert, text: `${p.name}: só ${p.qty} ${p.qty === 1 ? "unidade" : "unidades"}`, ago: 0 }));
 
 /* =========================================================================
    Styles: tokens per palette and theme, the tiles, a few keyframes.
@@ -857,7 +848,7 @@ const TICK_LINES = Array.from({ length: TICKS }, (_, i) => {
 });
 
 /** One tweened value drives the arc, the knob, the ticks and the figure. */
-function Gauge({ score, scoreD }: { score: number; scoreD: number }) {
+function Gauge({ score, scoreD, caption = "em 100 pontos" }: { score: number; scoreD?: number; caption?: string }) {
   const id = useId().replace(/:/g, "");
   const reduce = useReducedMotion();
   const v = useMotionValue(0);
@@ -879,7 +870,7 @@ function Gauge({ score, scoreD }: { score: number; scoreD: number }) {
   });
   return (
     <div className="relative mx-auto mt-0.5 w-full max-w-[290px]">
-      <svg viewBox="0 0 240 136" className="block h-auto w-full overflow-visible" role="img" aria-label={`Pontuação de vendas ${score} em 100`}>
+      <svg viewBox="0 0 240 136" className="block h-auto w-full overflow-visible" role="img" aria-label={`${score} ${caption}`}>
         <defs>
           <linearGradient id={`${id}g`} x1="0" x2="1" y1="0" y2="0">
             <stop offset="0" style={{ stopColor: "var(--cb-c2)" }} />
@@ -900,9 +891,9 @@ function Gauge({ score, scoreD }: { score: number; scoreD: number }) {
       <div className="absolute inset-x-0 bottom-0 grid justify-items-center gap-0.5">
         <p className="flex items-center gap-1.5">
           <motion.b className="text-[34px] font-semibold leading-none tracking-[-0.035em]">{txt}</motion.b>
-          <span className={`cb-delta ${scoreD < 0 ? "is-down" : ""}`}><ArrowUp size={12} strokeWidth={2.4} aria-hidden="true" />{scoreD >= 0 ? "+" : "−"}{Math.abs(scoreD)}</span>
+          {scoreD !== undefined && <span className={`cb-delta ${scoreD < 0 ? "is-down" : ""}`}><ArrowUp size={12} strokeWidth={2.4} aria-hidden="true" />{scoreD >= 0 ? "+" : "−"}{Math.abs(scoreD)}</span>}
         </p>
-        <small className="cb-faint text-xs">em 100 pontos</small>
+        <small className="cb-faint text-xs">{caption}</small>
       </div>
     </div>
   );
@@ -1209,92 +1200,111 @@ function Donut({ scope }: { scope: Scope }) {
   );
 }
 
-function DashboardView({ storeName, onGo, toast }: { storeName: string; onGo: (v: View) => void; toast: (t: string) => void }) {
-  const [scope, setScope] = useState<Scope>("all");
-  const [exported, setExported] = useState(false);
-  const k = KPI[scope];
-  const r = revenue(scope, "cur");
-  const rev = (r[MONTH] ?? 0) * 1000, prevRev = (r[MONTH - 1] ?? 1) * 1000;
-  const last3 = [r[MONTH - 2] ?? 0, r[MONTH - 1] ?? 0, r[MONTH] ?? 0];
-  const doExport = () => {
-    const label = { all: "tudo", online: "whatsapp", store: "balcao" }[scope];
-    const rows: (string | number)[][] = [
-      [storeName, `Exportação do painel (${label}), dados de exemplo`], [],
-      ["Indicador", "Valor"], ["Pedidos em aberto (MT)", k.active], ["Faturação (MT)", rev], ["Unidades vendidas", k.units], ["Conversão", pct(k.conv, 1)], ["Pontuação", k.score], [],
-      ["Mês", `Faturação ${YEAR} (MT)`], ...MONTHS.map((m, i) => [m + (i > MONTH ? " (previsão)" : ""), Math.round((r[i] ?? 0) * 1000)]),
-    ];
-    const csv = rows.map((row) => row.map((c) => (/[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : String(c))).join(",")).join("\n");
+function StockDashboard({ items, onGo, toast }: { items: StockItem[]; onGo: (v: View) => void; toast: (t: string) => void }) {
+  const known = items.filter((p) => p.qty !== null);
+  const value = items.reduce((t, p) => t + (p.qty ?? 0) * (p.price ?? 0), 0);
+  const units = items.reduce((t, p) => t + (p.qty ?? 0), 0);
+  const avail = items.filter((p) => stOf(p) === "in" || stOf(p) === "low");
+  const low = items.filter((p) => stOf(p) === "low");
+  const out = items.filter((p) => stOf(p) === "out");
+  const ask = items.filter((p) => stOf(p) === "ask");
+  const share = known.length ? avail.length / known.length : 0;
+  const cats = Object.entries(STOCK_CATS).map(([id, label]) => {
+    const ps = items.filter((p) => p.cat === id);
+    return { id, label, n: ps.length, units: ps.reduce((t, p) => t + (p.qty ?? 0), 0), value: ps.reduce((t, p) => t + (p.qty ?? 0) * (p.price ?? 0), 0), avail: ps.filter((p) => stOf(p) === "in" || stOf(p) === "low").length };
+  }).sort((x, y) => y.value - x.value);
+  const maxV = Math.max(1, ...cats.map((c) => c.value));
+  const top = [...items].filter((p) => p.qty && p.price).sort((x, y) => (y.qty ?? 0) * (y.price ?? 0) - (x.qty ?? 0) * (x.price ?? 0)).slice(0, 6);
+  const restock = [...low].sort((x, y) => (x.qty ?? 0) - (y.qty ?? 0));
+  const exportCsv = () => {
+    const rows: (string | number)[][] = [["Pro Gym Alto Maé, resumo do stock"], [], ["Indicador", "Valor"], ["Valor do stock (MT)", value], ["Unidades", units], ["Produtos", items.length], ["Disponíveis", avail.length], ["Últimas unidades", low.length], ["Esgotados", out.length], ["Sem preço ou quantidade", ask.length], [], ["Categoria", "Produtos", "Unidades", "Valor (MT)"], ...cats.map((c) => [c.label, c.n, c.units, c.value])];
+    const csv = rows.map((r) => r.join(";")).join("\n");
     try {
-      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-      const a = document.createElement("a");
-      a.href = url; a.download = `progym-loja-${label}-${YEAR}.csv`; a.click();
+      const url = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" }));
+      const a = document.createElement("a"); a.href = url; a.download = "progym-resumo-stock-alto-mae.csv"; a.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch { /* a sandboxed preview may block downloads: the toast still confirms */ }
-    setExported(true);
-    window.setTimeout(() => setExported(false), 1600);
-    toast(`Exportado: progym-loja-${label}-${YEAR}.csv`);
+    } catch { /* blocked downloads */ }
+    toast("Resumo do stock exportado");
   };
+  const tiles: { tone: "sky" | "mint" | "lemon" | "coral"; label: string; tip: string; value: number; f: (n: number) => string; meta: string; more: string; go: View }[] = [
+    { tone: "sky", label: "Valor do stock", tip: "Quantidade × preço de cada produto com preço.", value, f: money, meta: `${num(units)} unidades`, more: "Ver stock", go: "products" },
+    { tone: "mint", label: "Produtos disponíveis", tip: "Produtos com 1 ou mais unidades.", value: avail.length, f: num, meta: `de ${items.length} na lista`, more: "Ver stock", go: "products" },
+    { tone: "lemon", label: "Últimas unidades", tip: "Produtos com 3 unidades ou menos.", value: low.length, f: num, meta: "para encomendar", more: "Ver quais", go: "products" },
+    { tone: "coral", label: "Esgotados", tip: "Produtos com 0 unidades.", value: out.length, f: num, meta: `+ ${ask.length} sem preço ou quantidade`, more: "Ver quais", go: "products" },
+  ];
   return (
     <div className="flex flex-col gap-4">
       <motion.div className="flex flex-wrap items-center justify-between gap-2.5" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15 }}>
-        <div className="max-sm:flex-1 max-sm:[&>div]:w-full">
-          <Segmented tabs label="Canal de venda" items={SCOPES} value={scope} onChange={setScope} />
-        </div>
-        <p className="cb-faint flex items-center gap-1.5 text-[12.5px] max-md:hidden"><Clock size={15} aria-hidden="true" />Dezembro de {YEAR}, até hoje</p>
+        <p className="cb-faint flex items-center gap-1.5 text-[12.5px]"><Clock size={15} aria-hidden="true" />Folha de contagem de stock, Pro Gym Alto Maé</p>
         <div className="flex gap-2 max-sm:w-full">
-          <button type="button" className="cb-btn max-sm:flex-1" onClick={() => onGo("orders")}><ShoppingCart size={16} aria-hidden="true" />Ver pedidos</button>
-          <button type="button" className="cb-btn cb-btn-ink max-sm:flex-1" onClick={doExport}>
-            <motion.span key={String(exported)} initial={{ scale: 0.72 }} animate={{ scale: 1 }} transition={{ duration: 0.55, ease: BACK }} className="inline-flex">
-              {exported ? <Check size={16} aria-hidden="true" /> : <Download size={16} aria-hidden="true" />}
-            </motion.span>
-            Exportar
-          </button>
+          <button type="button" className="cb-btn max-sm:flex-1" onClick={() => onGo("products")}><Package size={16} aria-hidden="true" />Abrir stock</button>
+          <button type="button" className="cb-btn cb-btn-ink max-sm:flex-1" onClick={exportCsv}><Download size={16} aria-hidden="true" />Exportar</button>
         </div>
       </motion.div>
-
-      <div className="@container" role="tabpanel" aria-label={SCOPES.find((s) => s.id === scope)?.label}>
+      <div className="@container">
         <div className="grid grid-cols-12 gap-4 max-sm:gap-3">
           <section aria-label="Números principais" className="col-span-12 grid grid-cols-2 gap-4 max-sm:gap-2.5 @[760px]:grid-cols-4">
-            <KpiTile i={0} tone="sky" label="Pedidos em aberto" tip="Valor dos pedidos feitos e ainda não levantados." value={k.active} format={money} delta={k.activeD} more="Ver pedidos" onMore={() => onGo("orders")}>
-              <MiniBars values={last3} delay={0.45} />
-            </KpiTile>
-            <KpiTile i={1} tone="mint" label="Faturação" tip="Faturação deste mês nos canais escolhidos." value={rev} format={money} delta={(rev - prevRev) / prevRev} more="Ver pedidos" onMore={() => onGo("orders")}>
-              <Spark scope={scope} delay={0.45} />
-            </KpiTile>
-            <KpiTile i={2} tone="lemon" label="Unidades vendidas" tip="Produtos vendidos este mês, contra o objetivo mensal." value={k.units} format={num} delta={k.unitsD} more="Ver stock" onMore={() => onGo("products")}>
-              <MiniRing share={Math.min(1, k.units / UNIT_TARGET[scope])} delay={0.45} />
-            </KpiTile>
-            <KpiTile i={3} tone="coral" label="Membros que compram" tip="Parte dos membros ativos que comprou na loja este mês." value={k.conv} format={(n) => pct(n, 1)} delta={k.convD} points more="Ver pedidos" onMore={() => onGo("orders")}>
-              <Equaliser values={EQ[scope]} delay={0.45} />
-            </KpiTile>
+            {tiles.map((t, i) => (
+              <motion.article key={t.label} className={`cb-tile cb-${t.tone} grid min-w-0 gap-3 px-5 pb-4 pt-[18px] max-sm:gap-2 max-sm:p-3.5`}
+                initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.27 + i * 0.08 }} whileHover={{ y: -3 }}>
+                <h2 className="cb-muted flex items-center gap-1.5 text-[12.5px] font-semibold">{t.label} <InfoDot text={t.tip} /></h2>
+                <div className="grid gap-1.5">
+                  <p className="whitespace-nowrap text-[26px] font-semibold leading-[1.1] tracking-[-0.025em] max-sm:text-[21px]"><Count value={t.value} format={t.f} duration={1.3} delay={0.45} /></p>
+                  <p className="cb-faint text-[12.5px]">{t.meta}</p>
+                </div>
+                <button type="button" onClick={() => onGo(t.go)} className="cb-muted inline-flex w-full items-center gap-1.5 border-t border-dashed border-[var(--cb-line-2)] pt-2.5 text-left text-[12.5px] font-semibold underline decoration-[var(--cb-line-2)] underline-offset-[3px] hover:decoration-current">{t.more}</button>
+              </motion.article>
+            ))}
           </section>
 
-          <Land i={1} className="cb-ocean col-span-12 flex flex-col p-5 max-sm:p-4 @[700px]:grid @[700px]:grid-cols-2 @[700px]:items-center @[700px]:gap-x-6 @[1100px]:col-span-4 @[1100px]:flex" label="Desempenho de vendas">
-            <header className="mb-3.5 flex min-h-8 items-center @[700px]:col-span-2"><h2 className="flex items-center gap-1.5 text-[15px] font-semibold">Desempenho de vendas <InfoDot text="Pontuação de 0 a 100 com faturação, pedidos e conversão contra o objetivo." /></h2></header>
-            <Gauge score={k.score} scoreD={k.scoreD} />
-            <div className="flex flex-col @[1100px]:contents">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div key={k.note[0]} className="mt-4 grid gap-1" aria-live="polite" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: { duration: 0.2 } }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
-                  <h3 className="text-sm font-semibold">{k.note[0]}</h3>
-                  <p className="cb-muted text-[12.5px]">{k.note[1]}</p>
-                </motion.div>
-              </AnimatePresence>
-              <button type="button" onClick={() => onGo("products")} className="mt-auto inline-flex items-center gap-1.5 self-start pt-3.5 text-[12.5px] font-semibold underline decoration-[var(--cb-line-2)] underline-offset-[3px] hover:decoration-current">
-                Ver o stock <ArrowRight size={14} aria-hidden="true" />
-              </button>
+          <Land i={1} className="cb-ocean col-span-12 flex flex-col p-5 max-sm:p-4 @[1100px]:col-span-4" label="Disponibilidade">
+            <header className="mb-3.5 flex min-h-8 items-center"><h2 className="flex items-center gap-1.5 text-[15px] font-semibold">Disponibilidade <InfoDot text="Parte dos produtos contados que tem pelo menos 1 unidade." /></h2></header>
+            <Gauge score={Math.round(share * 100)} caption="% dos produtos disponíveis" />
+            <div className="mt-4 grid gap-1">
+              <h3 className="text-sm font-semibold">{share >= 0.7 ? "Stock em boa forma" : share >= 0.5 ? "Metade da lista por repor" : "Muitos produtos em falta"}</h3>
+              <p className="cb-muted text-[12.5px]">{avail.length} de {known.length} produtos têm unidades. {out.length} estão esgotados e {low.length} estão nas últimas unidades.</p>
             </div>
+            <button type="button" onClick={() => onGo("products")} className="mt-auto inline-flex items-center gap-1.5 self-start pt-3.5 text-[12.5px] font-semibold underline decoration-[var(--cb-line-2)] underline-offset-[3px] hover:decoration-current">Ver o que falta <ArrowRight size={14} aria-hidden="true" /></button>
           </Land>
 
-          <Land i={2} className="cb-pane col-span-12 p-5 max-sm:p-4 @[1100px]:col-span-8" label="Faturação">
-            <RevenueChart scope={scope} />
+          <Land i={2} className="cb-pane col-span-12 p-5 max-sm:p-4 @[1100px]:col-span-8" label="Valor por categoria">
+            <header className="mb-3.5 flex min-h-8 flex-wrap items-center gap-x-2.5"><h2 className="flex items-center gap-1.5 text-[15px] font-semibold">Valor do stock por categoria <InfoDot text="Quantidade × preço, somado por categoria." /></h2><span className="cb-faint text-[12.5px]">{money(value)} no total</span></header>
+            <ul className="m-0 grid list-none gap-2.5 p-0">
+              {cats.map((c, i) => (
+                <li key={c.id} className="grid grid-cols-[150px_minmax(0,1fr)_120px] items-center gap-3 text-[13px] max-sm:grid-cols-[96px_minmax(0,1fr)_88px]">
+                  <span className="truncate font-semibold">{c.label}</span>
+                  <span className="cb-well h-7 overflow-hidden rounded-full">
+                    <motion.span className="cb-lens block h-full rounded-full" initial={{ width: 0 }} animate={{ width: `${Math.max(2, (c.value / maxV) * 100)}%` }} transition={{ duration: 1, ease: EXPO, delay: 0.5 + i * 0.06 }} />
+                  </span>
+                  <span className="text-right"><b className="font-semibold">{money(c.value)}</b><small className="cb-faint block text-[11px]">{c.units} un. · {c.avail}/{c.n} disp.</small></span>
+                </li>
+              ))}
+            </ul>
           </Land>
 
-          <Land i={3} className="cb-pane col-span-12 p-5 max-sm:p-4 @[1100px]:col-span-7" label="Pedidos por altura do dia">
-            <Heatmap scope={scope} />
+          <Land i={3} className="cb-pane col-span-12 p-5 max-sm:p-4 @[1100px]:col-span-7" label="Para encomendar">
+            <header className="mb-3.5 flex min-h-8 items-center gap-2.5"><h2 className="flex items-center gap-1.5 text-[15px] font-semibold">Para encomendar <InfoDot text="Produtos com 3 unidades ou menos." /></h2><span className="cb-delta is-down ml-auto">{restock.length}</span></header>
+            <ul className="m-0 grid list-none p-0">
+              {restock.map((p) => (
+                <li key={p.name} className="flex items-center gap-3 border-b border-[var(--cb-line)] py-2.5 last:border-b-0">
+                  <span className="min-w-0 flex-1"><b className="block truncate text-[13.5px] font-semibold">{p.name}</b><small className="cb-faint text-xs">{STOCK_CATS[p.cat]} · {p.price ? money(p.price) : "sem preço"}</small></span>
+                  <span className="rounded-full bg-[var(--cb-warn-soft)] px-2.5 py-0.5 text-[12px] font-bold text-[var(--cb-warn)]">{p.qty} {p.qty === 1 ? "unidade" : "unidades"}</span>
+                </li>
+              ))}
+            </ul>
           </Land>
 
-          <Land i={4} className="cb-pane col-span-12 p-5 max-sm:p-4 @[1100px]:col-span-5" label="Origem dos pedidos">
-            <Donut scope={scope} />
+          <Land i={4} className="cb-pane col-span-12 p-5 max-sm:p-4 @[1100px]:col-span-5" label="Produtos com mais valor parado">
+            <header className="mb-3.5 flex min-h-8 items-center"><h2 className="flex items-center gap-1.5 text-[15px] font-semibold">Mais valor em stock <InfoDot text="Os produtos onde está mais dinheiro parado em prateleira." /></h2></header>
+            <ul className="m-0 grid list-none gap-3 p-0">
+              {top.map((p) => (
+                <li key={p.name} className="flex items-center gap-3">
+                  <span className="cb-thumb h-9 w-9 rounded-[11px] text-[12px]" style={{ ["--h" as string]: "24" } as CSSProperties} aria-hidden="true">{initialsOf(p.name)}</span>
+                  <span className="min-w-0 flex-1"><b className="block truncate text-[13.5px] font-semibold">{p.name}</b><small className="cb-faint text-xs">{p.qty} × {money(p.price ?? 0)}</small></span>
+                  <b className="whitespace-nowrap text-[13.5px] font-semibold">{money((p.qty ?? 0) * (p.price ?? 0))}</b>
+                </li>
+              ))}
+            </ul>
           </Land>
         </div>
       </div>
@@ -1434,8 +1444,8 @@ function OrdersView({ orders, onOpen }: { orders: Order[]; onOpen: (id: string) 
           </table>
           {!shown.length && (
             <div className="cb-muted grid place-items-center gap-1.5 px-4 py-14 text-center">
-              <b className="font-semibold text-[var(--cb-text)]">Nenhum pedido aqui</b>
-              <span>Escolhe outro estado ou limpa a pesquisa.</span>
+              <b className="font-semibold text-[var(--cb-text)]">{orders.length ? "Nenhum pedido aqui" : "Ainda não há pedidos registados"}</b>
+              <span className="max-w-[460px]">{orders.length ? "Escolhe outro estado ou limpa a pesquisa." : "Hoje os pedidos da loja chegam pelo WhatsApp. Quando o painel tiver base de dados, cada pedido feito no site fica aqui, com o estado até ser levantado."}</span>
             </div>
           )}
         </div>
@@ -2666,14 +2676,7 @@ function LockedView({ id }: { id: FullView }) {
 /* =========================================================================
    Stock: the real Alto Maé stock take (data/loja-alto-mae.json)
    ========================================================================= */
-type StockItem = { name: string; cat: string; price: number | null; qty: number | null };
-type StockState = "in" | "low" | "out" | "ask";
-const STOCK_CATS: Record<string, string> = {
-  proteina: "Proteínas", massa: "Ganho de massa", creatina: "Creatina", aminoacidos: "Aminoácidos",
-  pretreino: "Pré-treino", queima: "Queima de gordura", saude: "Vitaminas e suporte", shakers: "Shakers",
-};
 const CAT_HUE: Record<string, number> = { proteina: 24, massa: 40, creatina: 200, aminoacidos: 160, pretreino: 330, queima: 8, saude: 120, shakers: 260 };
-const stOf = (p: StockItem): StockState => (p.qty === null ? "ask" : p.qty === 0 ? "out" : p.qty <= 3 ? "low" : "in");
 const ST_LABEL: Record<StockState, string> = { in: "Em stock", low: "Últimas unidades", out: "Esgotado", ask: "Sem dados" };
 const ST_DOT: Record<StockState, string> = { in: "var(--cb-up)", low: "var(--cb-warn)", out: "var(--cb-down)", ask: "var(--cb-faint)" };
 type StTab = "all" | StockState;
@@ -2690,8 +2693,7 @@ function StockDot({ s }: { s: StockState }) {
   );
 }
 
-function ProductsView({ toast }: { toast: (t: string) => void }) {
-  const [items, setItems] = useState<StockItem[]>(() => (STOCK as StockItem[]).map((p) => ({ ...p })));
+function ProductsView({ toast, items, setItems }: { toast: (t: string) => void; items: StockItem[]; setItems: (f: (xs: StockItem[]) => StockItem[]) => void }) {
   const [tab, setTab] = useState<StTab>("all");
   const [cat, setCat] = useState("all");
   const [q, setQ] = useState("");
@@ -2725,7 +2727,7 @@ function ProductsView({ toast }: { toast: (t: string) => void }) {
     if (open === null) return;
     const price = draftPrice.trim() === "" ? null : Math.max(0, Math.round(Number(draftPrice.replace(/\D/g, "")) || 0));
     setItems((xs) => xs.map((p, i) => (i === open ? { ...p, qty: Math.max(0, draftQty), price } : p)));
-    toast("Stock atualizado (só nesta pré-visualização)");
+    toast("Stock atualizado (ainda não fica guardado)");
     setOpen(null);
   };
   const exportCsv = () => {
@@ -2838,7 +2840,7 @@ function ProductsView({ toast }: { toast: (t: string) => void }) {
           )}
         </div>
       </Land>
-      <p className="cb-faint text-[12.5px]">Stock da contagem do Pro Gym Alto Maé. As alterações feitas aqui não ficam guardadas: na versão final, cada mudança fica registada e a loja do site atualiza sozinha.</p>
+      <p className="cb-faint text-[12.5px]">Stock da contagem do Pro Gym Alto Maé. Por agora as alterações feitas aqui não ficam guardadas: quando o painel tiver login e base de dados, cada mudança fica registada e a loja do site atualiza sozinha.</p>
 
       <Sheet
         open={cur !== null}
@@ -3031,9 +3033,10 @@ export default function CorbelDashboard({
   useEffect(() => { setStoreName(storeProp); }, [storeProp]);
   const [view, setView] = useState<View>("dashboard");
   const [orders, setOrders] = useState<Order[]>(SEED_ORDERS);
+  const [stock, setStock] = useState<StockItem[]>(STOCK0);
   const [openOrder, setOpenOrder] = useState<string | null>(null);
   const [bell, setBell] = useState(false);
-  const [unread, setUnread] = useState<Set<string>>(() => new Set(["n1", "n2", "n3"]));
+  const [unread, setUnread] = useState<Set<string>>(() => new Set(NOTICES.map((n) => n.id)));
   const [toasts, setToasts] = useState<{ id: number; text: string }[]>([]);
   const [live, setLive] = useState(1284);
   const [moreMenu, setMoreMenu] = useState(false);
@@ -3178,7 +3181,7 @@ export default function CorbelDashboard({
               <button type="button" onClick={() => go("dashboard")} aria-current={view === "dashboard" ? "page" : undefined} aria-label="Dashboard" className="cb-dock-btn lg:hidden"><Logo className="h-[18px] w-[18px]" /></button>
               <button type="button" onClick={() => go("orders")} aria-current={view === "orders" ? "page" : undefined} aria-label={`Pedidos, ${openOrders} em aberto`} className="cb-dock-btn lg:hidden">
                 <ShoppingCart size={18} aria-hidden="true" />
-                <span className="absolute right-px top-0.5 h-[18px] min-w-[18px] rounded-full bg-[var(--cb-coral)] px-[5px] text-center text-[11px] font-bold leading-[18px] text-[#14202a]">{openOrders}</span>
+                {openOrders > 0 && <span className="absolute right-px top-0.5 h-[18px] min-w-[18px] rounded-full bg-[var(--cb-coral)] px-[5px] text-center text-[11px] font-bold leading-[18px] text-[#14202a]">{openOrders}</span>}
               </button>
               <span className="mx-1 my-2.5 w-px bg-white/15 lg:hidden" aria-hidden="true" />
               {dockBtns.map((b, i) => (
@@ -3230,7 +3233,7 @@ export default function CorbelDashboard({
                           return (
                             <motion.li key={n.id} className={`flex gap-[11px] border-b border-[var(--cb-line)] px-4 py-3 transition-colors last:border-b-0 ${on ? "bg-[color-mix(in_srgb,var(--cb-primary-soft)_55%,transparent)]" : ""}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.04, duration: 0.4 }}>
                               <span className="cb-well grid h-8 w-8 flex-none place-items-center rounded-full text-[var(--cb-primary)]"><n.icon size={16} aria-hidden="true" /></span>
-                              <span className="min-w-0"><p className="text-[13.5px]">{n.text}</p><small className="cb-faint text-xs">{relTime(n.ago)}{on ? " · nova" : ""}</small></span>
+                              <span className="min-w-0"><p className="text-[13.5px]">{n.text}</p><small className="cb-faint text-xs">Stock Alto Maé{on ? " · nova" : ""}</small></span>
                             </motion.li>
                           );
                         })}
@@ -3253,7 +3256,7 @@ export default function CorbelDashboard({
               <span className="grid h-10 w-10 flex-none place-items-center rounded-[13px] bg-[var(--cb-primary)] text-white"><Logo className="h-6 w-6" /></span>
               <span className="grid min-w-0 leading-[1.2]">
                 <b className="truncate text-[17px] font-bold tracking-[-0.02em] max-md:text-[15px]">{storeName}</b>
-                <small className="cb-muted whitespace-nowrap text-xs max-xl:hidden">Suplementos · 4 ginásios</small>
+                <small className="cb-muted whitespace-nowrap text-xs max-xl:hidden">Suplementos · Alto Maé</small>
               </span>
             </button>
             <div ref={tabsWrap} className="relative hidden min-w-0 justify-self-center lg:block">
@@ -3296,17 +3299,17 @@ export default function CorbelDashboard({
                   />
                 </motion.div>
               )}
-              <div className="ml-auto inline-flex h-[34px] items-center gap-[7px] rounded-full bg-[var(--cb-primary-soft)] pl-3 pr-[13px] text-[13px] font-semibold text-[var(--cb-primary-ink)]" title="Pré-visualização: pedidos e vendas são exemplos; o stock vem da contagem do Alto Maé">
+              <div className="ml-auto inline-flex h-[34px] items-center gap-[7px] rounded-full bg-[var(--cb-primary-soft)] pl-3 pr-[13px] text-[13px] font-semibold text-[var(--cb-primary-ink)]" title="Os números vêm da folha de contagem de stock do Pro Gym Alto Maé">
                 <span className="cb-ping relative h-[7px] w-[7px] rounded-full bg-current" aria-hidden="true" />
-                Pré-visualização · dados de exemplo
+                Stock do Alto Maé
               </div>
             </div>
 
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={view} className={locked ? "flex flex-col lg:flex-1" : undefined} exit={{ opacity: 0, y: -8, transition: { duration: 0.2 } }}>
-                {view === "dashboard" && <DashboardView storeName={storeName} onGo={go} toast={toast} />}
+                {view === "dashboard" && <StockDashboard items={stock} onGo={go} toast={toast} />}
                 {view === "orders" && <OrdersView orders={orders} onOpen={setOpenOrder} />}
-                {view === "products" && <ProductsView toast={toast} />}
+                {view === "products" && <ProductsView toast={toast} items={stock} setItems={setStock} />}
                 {view === "settings" && (
                   <SettingsView
                     theme={theme}
