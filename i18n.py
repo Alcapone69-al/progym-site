@@ -41,7 +41,7 @@ EN = {
 "Personal trainer": "Personal training", "Treino com acompanhamento individual.": "One-to-one coaching.",
 "Fisioterapia": "Physiotherapy", "Recupera de lesões e treina com segurança.": "Recover from injuries and train safely.",
 "Nutrição": "Nutrition", "Orientação alimentar para o teu objetivo.": "Nutrition guidance for your goal.",
-"Padel, mini golf e futsal": "Padel, mini golf and futsal", "Desporto e lazer na arena do Pro Gym Matola.": "Sport and leisure at the Pro Gym Matola arena.",
+"Padel, mini golf e futsal": "Padel, mini golf and futsal", "Desporto e lazer na arena do Pro Gym Matola.": "Sport and leisure at the Pro Gym Matola sports facilities.",
 "Brevemente": "Coming soon", "A app do Pro Gym": "The Pro Gym app",
 "Regista o teu treino, acompanha o teu progresso e compete com os amigos do teu ginásio. O cartão de acesso e as mensalidades continuam como hoje.":
     "Log your workouts, track your progress and compete with friends from your gym. Your access card and monthly fees stay exactly as they are today.",
@@ -96,7 +96,7 @@ EN = {
 "Morada": "Address", "Telefone": "Phone", "Conhece o espaço": "See the space",
 "Passa o rato ou toca numa foto para a ver maior.": "Hover over a photo or tap it to see it larger.",
 "Horário": "Opening hours", "Outros ginásios": "Other gyms", "Aulas no %s": "Classes at %s",
-"Ver a arena desportiva": "See the sports arena", "Pedir horário": "Ask for the timetable",
+"Ver a arena desportiva": "See the sports facilities", "Pedir horário": "Ask for the timetable",
 "Pergunta o horário das aulas na receção ou pelo WhatsApp.": "Ask reception or message us on WhatsApp for the class timetable.",
 "Toca na imagem para abrir em tamanho real.": "Tap the image to open it full size.",
 "O horário é publicado em português; os dias da semana aparecem também em inglês.": "The timetable is published in Portuguese; the days of the week are also shown in English.", "Ver todos os ginásios": "See all gyms",
@@ -114,7 +114,7 @@ EN = {
 "Situado no vibrante bairro de Alto Maé, em Maputo, o Pro Gym Alto Maé é o espaço ideal de fitness para energia, resultados e comunidade. Treine com equipamentos modernos, acompanhado por treinadores profissionais, num ambiente dinâmico e acolhedor bem no centro da cidade.":
     "In the vibrant Alto Maé neighbourhood of Maputo, Pro Gym Alto Maé is the ideal fitness space for energy, results and community. Train on modern equipment with professional trainers, in a lively, welcoming atmosphere right in the city centre.",
 "No coração do belo Parque dos Poetas, no centro da Matola, o Pro Gym Matola oferece muito mais do que um ginásio – é um verdadeiro destino de família e desporto. Com a nossa arena desportiva mesmo à frente (campos de padel, basquetebol e futsal), além de mini golfe, parque infantil e a única área de treino calisténico ao ar livre em Moçambique, é o lugar perfeito para fitness e diversão. No interior, encontrará equipamentos modernos, treinadores profissionais e uma comunidade acolhedora pronta para apoiar os seus objetivos.":
-    "In the heart of the beautiful Parque dos Poetas in central Matola, Pro Gym Matola offers far more than a gym: it is a true destination for family and sport. With our sports arena right in front (padel, basketball and futsal courts), plus mini golf, a children's playground and the only outdoor calisthenics training area in Mozambique, it is the perfect place for fitness and fun. Inside, you'll find modern equipment, professional trainers and a welcoming community ready to support your goals.",
+    "In the heart of the beautiful Parque dos Poetas in central Matola, Pro Gym Matola offers far more than a gym: it is a true destination for family and sport. With our sports facilities right in front (padel, basketball and futsal courts), plus mini golf, a children's playground and the only outdoor calisthenics training area in Mozambique, it is the perfect place for fitness and fun. Inside, you'll find modern equipment, professional trainers and a welcoming community ready to support your goals.",
 "No icónico Estádio Nacional do Zimpeto, o Pro Gym Zimpeto é muito mais do que um ginásio – é um centro de desporto, saúde e família. Temos o orgulho de apresentar o nosso ginásio mais recente, cheio de surpresas à sua espera! No interior, encontrará equipamentos de última geração, treinadores profissionais e uma comunidade solidária pronta para ajudar a alcançar os seus objetivos.":
     "In the iconic Estádio Nacional do Zimpeto (Zimpeto National Stadium), Pro Gym Zimpeto is much more than a gym: it is a centre for sport, health and family. We're proud to present our newest gym, full of surprises waiting for you! Inside, you'll find state-of-the-art equipment, professional trainers and a supportive community ready to help you reach your goals.",
 # nomes próprios e moradas
@@ -151,11 +151,11 @@ EN = {
 
 # ---- serviços ----
 "Mais do que sala de musculação.": "More than a weights room.",
-"A arena do Pro Gym Matola": "The Pro Gym Matola arena",
+"A arena do Pro Gym Matola": "Pro Gym Matola sports facilities",
 "Mesmo à frente do ginásio, no Parque dos Poetas, na Matola: campos de padel, basquetebol e futsal, mini golfe, parque infantil e a única área de treino calisténico ao ar livre em Moçambique.":
     "Right in front of the gym, in Parque dos Poetas, Matola: padel, basketball and futsal courts, mini golf, a children's playground and the only outdoor calisthenics training area in Mozambique.",
-"Mini golf": "Mini golf", "Campo de padel na arena do Pro Gym Matola": "Padel court at the Pro Gym Matola arena",
-"Mini golfe na arena do Pro Gym Matola": "Mini golf at the Pro Gym Matola arena", "Campo de futsal na arena do Pro Gym Matola": "Futsal pitch at the Pro Gym Matola arena",
+"Mini golf": "Mini golf", "Campo de padel na arena do Pro Gym Matola": "Padel court at the Pro Gym Matola sports facilities",
+"Mini golfe na arena do Pro Gym Matola": "Mini golf at the Pro Gym Matola sports facilities", "Campo de futsal na arena do Pro Gym Matola": "Futsal pitch at the Pro Gym Matola sports facilities",
 "Ver o Pro Gym Matola": "See Pro Gym Matola", "Reservar campo pelo WhatsApp": "Book a court on WhatsApp",
 "Personal trainer no Pro Gym": "Personal training at Pro Gym", "%s no Pro Gym": "%s at Pro Gym",
 "Treino com acompanhamento individual de um personal trainer do Pro Gym, ajustado ao teu objetivo.": "One-to-one training with a Pro Gym personal trainer, tailored to your goal.",
@@ -165,7 +165,7 @@ EN = {
 "Marcar pelo WhatsApp": "Book on WhatsApp", "Ver contactos": "See contact details", "Marca pelo WhatsApp.": "Book on WhatsApp.",
 "Serviços | Pro Gym Fitness": "Services | Pro Gym Fitness",
 "Personal trainer, fisioterapia e nutrição, e a arena desportiva do Pro Gym Matola com padel, futsal e mini golfe.":
-    "Personal training, physiotherapy and nutrition, plus the Pro Gym Matola sports arena with padel, futsal and mini golf.",
+    "Personal training, physiotherapy and nutrition, plus the Pro Gym Matola sports facilities with padel, futsal and mini golf.",
 
 # ---- loja ----
 "Suplementos": "Supplements", "Acessórios": "Accessories", "Creatina": "Creatine", "Encomendar pelo WhatsApp": "Order on WhatsApp",
@@ -217,7 +217,7 @@ EN = {
 "Olá! Gostaria de marcar fisioterapia no Pro Gym.": "Hello! I'd like to book a physiotherapy session at Pro Gym.",
 "Olá! Gostaria de marcar um treino com um personal trainer no Pro Gym.": "Hello! I'd like to book a session with a personal trainer at Pro Gym.",
 "Olá! Gostaria de marcar uma consulta de nutrição no Pro Gym.": "Hello! I'd like to book a nutrition consultation at Pro Gym.",
-"Olá! Gostaria de reservar um campo na arena do Pro Gym Matola.": "Hello! I'd like to book a court at the Pro Gym Matola arena.",
+"Olá! Gostaria de reservar um campo na arena do Pro Gym Matola.": "Hello! I'd like to book a court at the Pro Gym Matola sports facilities.",
 "Olá! Gostaria de saber o horário das aulas no Pro Gym Zimpeto.": "Hello! I'd like to know the class timetable at Pro Gym Zimpeto.",
 
 # ---- home simplificada ----
@@ -232,20 +232,20 @@ EN = {
 "Novo ginásio em Xai-Xai.": "New gym in Xai-Xai.",
 
 # ---- página da arena ----
-"Arena do Pro Gym Matola": "Pro Gym Matola Arena",
+"Arena do Pro Gym Matola": "Pro Gym Matola Sports Facilities",
 "Desporto e lazer para toda a família, no Parque dos Poetas.": "Sport and leisure for the whole family, in Parque dos Poetas.",
 "Mesmo à frente do ginásio": "Right in front of the gym",
-"O que podes fazer na arena": "What you can do at the arena",
+"O que podes fazer na arena": "What you can do here",
 "Padel": "Padel", "Futsal": "Futsal", "Basquetebol": "Basketball", "Parque infantil": "Playground",
 "Treino calisténico ao ar livre": "Outdoor calisthenics",
 "Confirma na receção ou pelo WhatsApp que modalidades estão disponíveis.": "Check with reception or on WhatsApp which activities are available.",
 "Reservar um campo": "Book a court",
 "Fala connosco pelo WhatsApp para saberes a disponibilidade e os valores.": "Message us on WhatsApp to find out about availability and prices.",
-"Arena do Pro Gym Matola | Padel, futsal e mini golfe": "Pro Gym Matola Arena | Padel, futsal and mini golf",
-"A arena desportiva do Pro Gym Matola, no Parque dos Poetas: padel, basquetebol, futsal, mini golfe, parque infantil e treino calisténico ao ar livre.": "The Pro Gym Matola sports arena in Parque dos Poetas: padel, basketball, futsal, mini golf, a playground and outdoor calisthenics.",
-"Ver a página da arena": "See the arena page",
-"Arena Matola": "Matola arena",
-"A arena vai estar disponível também noutros ginásios Pro Gym.": "The arena will also be available at other Pro Gym gyms.",
+"Arena do Pro Gym Matola | Padel, futsal e mini golfe": "Pro Gym Matola Sports Facilities | Padel, futsal and mini golf",
+"A arena desportiva do Pro Gym Matola, no Parque dos Poetas: padel, basquetebol, futsal, mini golfe, parque infantil e treino calisténico ao ar livre.": "The Pro Gym Matola sports facilities in Parque dos Poetas: padel, basketball, futsal, mini golf, a playground and outdoor calisthenics.",
+"Ver a página da arena": "See the sports facilities",
+"Arena Matola": "Matola sports facilities",
+"A arena vai estar disponível também noutros ginásios Pro Gym.": "These sports facilities will also come to other Pro Gym gyms.",
 "Traz um membro, treina grátis": "Bring a member, train free",
 "Por cada pessoa que trouxeres ao ginásio ganhas 1 semana grátis.": "For every person you bring to the gym, you get 1 free week.",
 "membro trazido": "member brought", "membros trazidos": "members brought",
@@ -253,8 +253,8 @@ EN = {
 "Olá! Quero saber como funciona a promoção de trazer um membro e ganhar semanas grátis.": "Hi! I'd like to know how the promotion works: bring a member and get free weeks.",
 "Como ganho semanas grátis?": "How do I earn free weeks?",
 "Traz um membro ao ginásio e ganhas 1 semana grátis. Se trouxeres 4 membros, ganhas 4 semanas, ou seja, 1 mês grátis.": "Bring a member to the gym and get 1 free week. Bring 4 members and you get 4 weeks, which is 1 month free.",
-"Arena desportiva": "Sports arena",
-"Arena": "Arena",
+"Arena desportiva": "Sports facilities",
+"Arena": "Facilities",
 "Mensalidades": "Memberships",
 "Preços normais dos planos": "Standard plan prices",
 "Ofertas": "Offers",
