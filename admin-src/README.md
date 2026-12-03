@@ -4,6 +4,6 @@ Baseado no template "Corbel" (Code and Chill), adaptado à Pro Gym: cores, MT, p
 
     npm install
     npm run dev      # ver em desenvolvimento
-    npx vite build   # gera ../admin (publicado em /admin/)
+    ./build.sh       # gera ../admin (PT) e ../en/admin (EN); traduções em tools/en.py
 
 Sem login nem base de dados: o painel mostra só o stock real do Alto Maé; os pedidos começam vazios e as alterações ao stock ainda não ficam guardadas.

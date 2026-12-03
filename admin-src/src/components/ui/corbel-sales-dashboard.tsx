@@ -96,6 +96,11 @@ const IN_OUT: [number, number, number, number] = [0.65, 0, 0.35, 1];
 /* calm: no overshoot anywhere */
 const BACK: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
+/* ── language switch (tools/en.py swaps these for the English build) ── */
+const SWITCH_HREF = "../en/admin/";
+const SWITCH_LABEL = "EN";
+const SWITCH_TITLE = "Ver em inglês";
+
 /* ── formatters ─────────────────────────────────────────────────────────── */
 const fmt = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 const money = (n: number) => `${fmt(n)} MT`;
@@ -3276,6 +3281,7 @@ export default function CorbelDashboard({
               </AnimatePresence>
             </div>
             <div className="flex items-center gap-2.5 justify-self-end">
+              <a href={SWITCH_HREF} title={SWITCH_TITLE} aria-label={SWITCH_TITLE} className="cb-btn cb-btn-sm min-w-[44px] font-bold">{SWITCH_LABEL}</a>
               <div className="flex px-1 max-xl:hidden" aria-label="Equipa: 5 pessoas" role="img">
                 {team.slice(0, 3).map((m, i) => <span key={m.initials} className="relative -ml-1.5 first:ml-0" style={{ zIndex: 4 - i }}><Avatar m={m} size={28} ring /></span>)}
                 <span className="relative -ml-1.5 grid h-7 w-7 place-items-center rounded-full bg-[var(--cb-glass-3)] text-[11px] font-bold shadow-[0_0_0_2px_var(--cb-bg)] cb-muted">+2</span>

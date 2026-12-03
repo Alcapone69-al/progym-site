@@ -1,18 +1,31 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import path from 'node:path'
 
-// O painel é gerado para ../admin (servido pelo GitHub Pages em /admin/).
-// O stock vem de ../data/loja-alto-mae.json, o mesmo ficheiro da loja do site.
+// PT: npx vite build            -> ../admin      (/admin/)
+// EN: ADMIN_LANG=en npx vite build -> ../en/admin (/en/admin/), using src/generated/corbel.en.tsx made by tools/en.py
+// Stock comes from ../data/loja-alto-mae.json, the same file as the website shop.
+const EN = process.env.ADMIN_LANG === 'en'
+
+const htmlLang = (): Plugin => ({
+  name: 'admin-lang',
+  transformIndexHtml: (html) =>
+    EN
+      ? html.replace('<html lang="pt">', '<html lang="en">')
+          .replace('Painel da loja | Pro Gym (pré-visualização)', 'Shop dashboard | Pro Gym (preview)')
+      : html,
+})
+
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), htmlLang()],
   resolve: {
-    alias: {
-      '@stock': path.resolve(__dirname, '../data/loja-alto-mae.json'),
-      '@': path.resolve(__dirname, 'src'),
-    },
+    alias: [
+      { find: '@stock', replacement: path.resolve(__dirname, '../data/loja-alto-mae.json') },
+      ...(EN ? [{ find: '@/components/ui/corbel-sales-dashboard', replacement: path.resolve(__dirname, 'src/generated/corbel.en.tsx') }] : []),
+      { find: '@', replacement: path.resolve(__dirname, 'src') },
+    ],
   },
-  build: { outDir: '../admin', emptyOutDir: true, chunkSizeWarningLimit: 1200 },
+  build: { outDir: EN ? '../en/admin' : '../admin', emptyOutDir: true, chunkSizeWarningLimit: 1200 },
 })
