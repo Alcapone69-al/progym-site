@@ -797,7 +797,7 @@ def extras(pages_pt):
 def admin_demo():
     data = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "loja-alto-mae.json"), encoding="utf-8"))
     cats = dict(STORE_CATS)
-    out = os.path.join(OUT, "admin", "index.html")
+    out = os.path.join(OUT, "admin-simples", "index.html")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     tpl = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "admin_template.html"), encoding="utf-8").read()
     html_ = tpl.replace("/*DATA*/[]", json.dumps(data, ensure_ascii=False)).replace("/*CATS*/{}", json.dumps(cats, ensure_ascii=False)).replace("__WA__", WA)

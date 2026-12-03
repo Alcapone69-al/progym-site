@@ -1,0 +1,9 @@
+# Painel da loja Pro Gym (pré-visualização)
+
+Baseado no template "Corbel" (Code and Chill), adaptado à Pro Gym: cores, MT, português, pedidos de suplementos e página de Stock com os dados reais de `../data/loja-alto-mae.json`.
+
+    npm install
+    npm run dev      # ver em desenvolvimento
+    npx vite build   # gera ../admin (publicado em /admin/)
+
+Sem login nem base de dados: pedidos e vendas são exemplos; alterações ao stock não ficam guardadas.
